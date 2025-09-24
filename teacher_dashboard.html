@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teacher's Dashboard - E-Log Book</title>
+<link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+<style>
+  * {margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;}
+  body {background:#f4f7fa;color:#333;}
+  header {display:flex;justify-content:space-between;align-items:center;height:70px;background:linear-gradient(90deg,#2c3e50,#4b79a1);color:white;padding:0 30px;box-shadow:0 2px 6px rgba(0,0,0,0.1);}
+  .greeting {font-weight:700;font-size:1.2rem;font-family:'cursive',sans-serif;}
+  main.dashboard {display:grid;grid-template-columns: repeat(auto-fit,minmax(220px,1fr));gap:25px;max-width:1000px;margin:40px auto;padding:0 20px;}
+  .card {background:#fff;border-radius:15px;padding:25px;text-align:center;box-shadow:0 6px 20px rgba(0,0,0,0.1);transition: transform 0.3s, box-shadow 0.3s;position:relative;overflow:hidden;}
+  .card:hover {transform:translateY(-8px);box-shadow:0 10px 25px rgba(0,0,0,0.15);}
+  .card i {font-size:2.5rem;margin-bottom:15px;color:white;padding:15px;border-radius:50%;}
+  .card h2 {margin-bottom:10px;color:#2c3e50;}
+  .card p {font-size:14px;color:#666;margin-bottom:20px;}
+  .card button {background:#fff;color:#2c3e50;border:2px solid #2c3e50;padding:10px 20px;border-radius:10px;cursor:pointer;font-size:14px;transition:all 0.3s;}
+  .card button:hover {background:#2c3e50;color:#fff;}
+  .borrow i { background: #28a745; }
+  .history i { background: #17a2b8; }
+  .return i { background: #fd7e14; }
+  .equipment i { background: #ffc107; }
+  .logout i { background: #dc3545; }
+</style>
+</head>
+<body>
+<header>
+  <div class="greeting" id="greeting">Welcome, teacher!</div>
+</header>
+
+<main class="dashboard">
+  <div class="card borrow">
+    <i class='bx bx-box'></i>
+    <h2>Borrow Equipment</h2>
+    <p>Request equipment from the ICT laboratory</p>
+    <a href="borrow.html"><button>Go</button></a>
+  </div>
+
+  <div class="card history">
+    <i class='bx bx-history'></i>
+    <h2>Borrow & Return History</h2>
+    <p>View your previous borrowing records</p>
+    <a href="borrowed.html"><button>Go</button></a>
+  </div>
+
+  <div class="card return">
+    <i class='bx bx-rotate-left'></i>
+    <h2>Return Equipment</h2>
+    <p>Return borrowed equipment and update its condition</p>
+    <a href="return.html"><button>Go</button></a>
+  </div>
+
+  <div class="card equipment">
+    <i class='bx bx-list-ul'></i>
+    <h2>Equipment List</h2>
+    <p>See all available ICT equipment</p>
+    <a href="equipment.html"><button>Go</button></a>
+  </div>
+
+  <div class="card logout">
+    <i class='bx bx-log-out'></i>
+    <h2>Logout</h2>
+    <p>Exit your account safely</p>
+    <a href="logout.html"><button>Logout</button></a>
+  </div>
+</main>
+
+<script>
+  const userName = localStorage.getItem("loggedInUser") || "Student";
+  document.getElementById("greeting").textContent = `Welcome, ${userName}!`;
+</script>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Logout - E-Log Book</title>
+<style>
+  * {margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;}
+  body {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+    background:linear-gradient(135deg,#2c3e50,#4b79a1);
+    color:#fff;
+  }
+  .confirm-container {
+    background:rgba(0,0,0,0.75);
+    padding:30px 40px;
+    border-radius:12px;
+    text-align:center;
+    box-shadow:0 6px 20px rgba(0,0,0,0.3);
+    max-width:400px;
+    width:90%;
+  }
+  h1 {
+    margin-bottom:20px;
+    font-size:2rem;
+  }
+  p {
+    margin-bottom:25px;
+    font-size:1.2rem;
+  }
+  .btn {
+    cursor:pointer;
+    font-weight:600;
+    border:none;
+    border-radius:6px;
+    padding:12px 25px;
+    margin:10px;
+    transition:0.3s;
+    font-size:1rem;
+  }
+  .btn-yes {background:#28a745;color:#fff;}
+  .btn-yes:hover {background:#1e7e34;}
+  .btn-no {background:#007bff;color:#fff;}
+  .btn-no:hover {background:#0056b3;}
+</style>
+</head>
+<body>
+
+<div class="confirm-container">
+  <h1 id="byeText">Bye-bye, User?</h1>
+  <p>Are you sure you want to log out?</p>
+  <button class="btn btn-yes" id="yesBtn">Yes, Log Me Out</button>
+  <button class="btn btn-no" id="noBtn">No, Go Back</button>
+</div>
+
+<script>
+  // Display logged-in username in heading
+  const loggedInUser = localStorage.getItem("loggedInUser") || "User";
+  document.getElementById("byeText").textContent = `Bye-bye, ${loggedInUser}?`;
+
+  document.getElementById("yesBtn").addEventListener("click", () => {
+    localStorage.removeItem("loggedInUser"); // clear session
+    window.location.href = "welcome.html";      // redirect to login/register page
+  });
+
+  document.getElementById("noBtn").addEventListener("click", () => {
+    window.location.href = "student-dashboard.html";  // go back to dashboard
+  });
+</script>
+
+</body>
+</html>

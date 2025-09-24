@@ -1,0 +1,414 @@
+/* General reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+  background: #f4f7fa;
+  color: #333;
+  line-height: 1.6;
+  padding-top: 60px; /* space for navbar */
+}
+
+
+
+
+/* Navbar */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: #ffffff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  z-index: 1000;
+  font-size: 0.95rem;
+  flex-wrap: wrap;
+}
+
+nav .logo {
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: #2c3e50;
+}
+
+nav .nav-links {
+  display: flex;
+  gap: 15px;
+  flex-wrap: wrap;
+}
+
+nav .nav-links a {
+  text-decoration: none;
+  color: #2c3e50;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  padding: 5px 8px;
+  border-radius: 4px;
+  font-size: 0.9rem;
+}
+
+nav .nav-links a:hover {
+  background-color: #3498db;
+  color: #fff;
+}
+
+/* Responsive Navbar - mobile */
+@media screen and (max-width: 600px) {
+  nav {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 10px 15px;
+  }
+
+  nav .nav-links {
+    width: 100%;
+    justify-content: space-around;
+    margin-top: 5px;
+  }
+
+  nav .nav-links a {
+    font-size: 0.85rem;
+    padding: 6px 10px;
+  }
+}
+
+/* Header */
+header {
+  text-align: center;
+  margin-bottom: 15px;
+  padding: 0 10px;
+}
+
+header h1 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 3px;
+}
+
+header p {
+  font-size: 0.9rem;
+  color: #555;
+  margin-bottom: 5px;
+}
+
+/* Responsive Header */
+@media screen and (max-width: 600px) {
+  header h1 {
+    font-size: 1.1rem;
+  }
+  header p {
+    font-size: 0.8rem;
+  }
+}
+
+/* Header */
+header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+header h1 {
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 5px;
+}
+
+header p {
+  font-size: 0.95rem;
+  color: #555;
+}
+
+
+
+
+
+
+/* Buttons */
+button {
+  cursor: pointer;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  transition: 0.3s;
+}
+
+button:hover {
+  opacity: 0.85;
+}
+
+/* Main content */
+main {
+  max-width: 900px;
+  margin: 0 auto 50px auto;
+  padding: 20px;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+}
+
+/* Form elements */
+form label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 5px;
+}
+
+form input, form select {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 15px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+}
+
+/* Dashboard cards */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.card {
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  text-align: center;
+  transition: transform 0.3s;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+}
+
+.card h2 {
+  margin-bottom: 10px;
+  color: #2c3e50;
+}
+
+.card p {
+  font-size: 0.95rem;
+  color: #555;
+  margin-bottom: 15px;
+}
+
+.card button {
+  background: #3498db;
+  color: #fff;
+  padding: 10px 16px;
+}
+
+.card button:hover {
+  background: #2980b9;
+}
+
+/* Borrow History Table */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+th, td {
+  padding: 12px 10px;
+  text-align: left;
+  border-bottom: 1px solid #ddd;
+}
+
+th {
+  background-color: #3498db;
+  color: #fff;
+  font-weight: 600;
+}
+
+tbody tr:nth-child(even) {
+  background-color: #f8f9fa;
+}
+
+tbody tr:hover {
+  background-color: #ecf6fd;
+  transition: background 0.3s ease;
+}
+
+select {
+  padding: 8px 10px;
+  margin: 10px 0;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+  font-size: 0.95rem;
+}
+
+/* Back button */
+button.back-btn {
+  background-color: #28a745;
+  color: #fff;
+  padding: 10px 20px;
+  margin-top: 15px;
+}
+
+button.back-btn:hover {
+  background-color: #1e7e34;
+}
+
+/* Equipment Cards */
+.equipment-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 15px;
+  margin: 10px 0;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+.equipment-card h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.status {
+  font-weight: bold;
+  margin: 5px 0;
+}
+
+.status.available {
+  color: green;
+}
+
+.status.borrowed {
+  color: red;
+}
+
+.btn-borrow {
+  background-color: #007bff;
+  color: white;
+  padding: 8px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.btn-borrow:disabled {
+  background-color: #aaa;
+  cursor: not-allowed;
+}
+
+/* Navbar */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background-color: #fff;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+  z-index: 1000;
+  font-size: 0.95rem;
+}
+
+nav .logo {
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: #2c3e50;
+}
+
+/* Hamburger */
+nav .hamburger {
+  display: none;
+  flex-direction: column;
+  cursor: pointer;
+  gap: 4px;
+}
+
+nav .hamburger span {
+  width: 25px;
+  height: 3px;
+  background-color: #2c3e50;
+  border-radius: 2px;
+}
+
+/* Nav Links */
+nav .nav-links {
+  display: flex;
+  gap: 15px;
+}
+
+nav .nav-links a {
+  text-decoration: none;
+  color: #2c3e50;
+  font-weight: 500;
+  padding: 5px 8px;
+  border-radius: 4px;
+  transition: all 0.3s ease;
+}
+
+nav .nav-links a:hover {
+  background-color: #3498db;
+  color: #fff;
+}
+
+/* Responsive - Mobile */
+@media screen and (max-width: 768px) {
+  nav .hamburger {
+    display: flex;
+  }
+
+  nav .nav-links {
+    position: absolute;
+    top: 60px; /* under navbar */
+    right: 0;
+    background: #fff;
+    flex-direction: column;
+    width: 200px;
+    padding: 10px;
+    gap: 10px;
+    border-left: 1px solid #ccc;
+    border-bottom: 1px solid #ccc;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    display: none; /* hide by default */
+  }
+
+  nav .nav-links.active {
+    display: flex;
+  }
+}
+
+/* Header */
+header {
+  text-align: center;
+  margin: 70px 10px 15px 10px; /* push down below fixed navbar */
+}
+
+header h1 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #2c3e50;
+  margin-bottom: 3px;
+}
+
+header p {
+  font-size: 0.9rem;
+  color: #555;
+  margin-bottom: 5px;
+}
+
+/* Responsive Header */
+@media screen and (max-width: 600px) {
+  header h1 {
+    font-size: 1.1rem;
+  }
+  header p {
+    font-size: 0.8rem;
+  }
+}

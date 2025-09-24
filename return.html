@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Return Equipment - Digital Equipment Borrowing System</title>
+<style>
+* {margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;}
+body {background:#f4f7fa;color:#333;padding-top:70px;}
+nav {position:fixed;top:0;left:0;width:100%;display:flex;justify-content:space-between;align-items:center;padding:10px 20px;background:linear-gradient(90deg,#2c3e50,#4b79a1);box-shadow:0 2px 10px rgba(0,0,0,0.2);color:white;z-index:1102;}
+nav .logo {font-weight:700;font-size:1.2rem;color:white;}
+nav .nav-links {display:flex;gap:15px;align-items:center;}
+nav .nav-links a {text-decoration:none;color:white;font-weight:500;padding:8px 12px;border-radius:4px;transition:all 0.3s;}
+nav .nav-links a:hover {background:#3498db;}
+nav .hamburger {display:none;flex-direction:column;cursor:pointer;gap:4px;}
+nav .hamburger span {width:25px;height:3px;background:white;border-radius:2px;}
+.overlay {display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);z-index:1100;}
+@media screen and (max-width:768px){
+  nav .hamburger {display:flex;}
+  nav .nav-links {position:fixed;top:0;right:-250px;height:100vh;background:#2c3e50;flex-direction:column;width:250px;padding:60px 20px 20px 20px;gap:20px;transition:right 0.3s;}
+  nav .nav-links.active {right:0;}
+  .overlay.active {display:block;}
+}
+
+header {text-align:center;margin:20px 10px;}
+header h1 {font-size:1.6rem;font-weight:600;color:#2c3e50;margin-bottom:5px;}
+header p {font-size:1rem;color:#555;margin-bottom:15px;}
+main {max-width:700px;margin:0 auto 50px auto;padding:20px;background:#fff;border-radius:12px;box-shadow:0 6px 15px rgba(0,0,0,0.08);}
+form label {display:block;font-weight:600;margin-bottom:5px;}
+form select, form input {width:100%;padding:10px;margin-bottom:15px;border-radius:8px;border:1px solid #ccc;}
+button {cursor:pointer;font-weight:600;border:none;border-radius:6px;padding:10px 16px;background:#28a745;color:#fff;transition:0.3s;}
+button:hover {opacity:0.85;}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">E-Log Book</div>
+  <div class="nav-links">
+    <a href="student-dashboard.html">Dashboard</a>
+    <a href="borrow.html">Borrow</a>
+    <a href="equipment.html">Equipment List</a>
+    <a href="borrowed.html">History</a>
+    <a href="logout.html">Logout</a>
+  </div>
+  <div class="hamburger">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+<div class="overlay"></div>
+
+<header>
+  <h1>Return Equipment</h1>
+  <p>Select the equipment you are returning and its condition</p>
+</header>
+
+<main>
+  <form id="returnForm">
+    <label for="equipmentReturn">Select Equipment to Return:</label>
+    <select id="equipmentReturn" required>
+      <option value="">--Select Borrowed Equipment--</option>
+    </select>
+
+    <label for="returnCondition">Condition of Equipment:</label>
+    <select id="returnCondition" required>
+      <option value="">--Select Condition--</option>
+      <option value="Good Condition">Good Condition</option>
+      <option value="With Dents">With Dents</option>
+      <option value="Minor Issues">Minor Issues</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <input type="text" id="customReturnCondition" placeholder="Specify condition if 'Other'" style="display:none;">
+
+    <button type="submit">Return Equipment</button>
+  </form>
+</main>
+
+<script>
+const loggedInUser = localStorage.getItem("loggedInUser") || "Guest";
+let users = JSON.parse(localStorage.getItem("users")) || [];
+let equipmentList = JSON.parse(localStorage.getItem("equipmentList")) || [];
+
+const equipmentReturn = document.getElementById("equipmentReturn");
+const returnCondition = document.getElementById("returnCondition");
+const customReturnCondition = document.getElementById("customReturnCondition");
+const submitBtn = document.querySelector("button[type='submit']");
+
+// Hamburger menu
+const hamburger = document.querySelector(".hamburger");
+const navLinks = document.querySelector(".nav-links");
+const overlay = document.querySelector(".overlay");
+hamburger.addEventListener("click", () => {
+  navLinks.classList.toggle("active");
+  overlay.classList.toggle("active");
+});
+overlay.addEventListener("click", ()=>{
+  navLinks.classList.remove("active");
+  overlay.classList.remove("active");
+});
+
+// Populate borrowed equipment
+function populateBorrowed(){
+  users = JSON.parse(localStorage.getItem("users")) || users;
+  equipmentReturn.innerHTML = '';
+  const user = users.find(u=>u.username===loggedInUser);
+  if(!user || !user.borrowedItems || user.borrowedItems.length===0){
+    const option = document.createElement("option");
+    option.value = "";
+    option.textContent = "--No borrowed equipment--";
+    equipmentReturn.appendChild(option);
+    equipmentReturn.disabled=true;
+    submitBtn.disabled=true;
+    return;
+  }
+  const defaultOption = document.createElement("option");
+  defaultOption.value="";
+  defaultOption.textContent="--Select Borrowed Equipment--";
+  equipmentReturn.appendChild(defaultOption);
+
+  user.borrowedItems.forEach(item=>{
+    const option = document.createElement("option");
+    option.value = item.equipment;
+    option.textContent = `${item.equipment} — borrowed on ${item.timestamp}`;
+    equipmentReturn.appendChild(option);
+  });
+  equipmentReturn.disabled=false;
+  submitBtn.disabled=false;
+}
+
+populateBorrowed();
+
+// Show/hide custom input
+returnCondition.addEventListener("change", ()=>{
+  if(returnCondition.value==="Other"){
+    customReturnCondition.style.display="block";
+    customReturnCondition.required=true;
+  } else {
+    customReturnCondition.style.display="none";
+    customReturnCondition.required=false;
+  }
+});
+
+// Handle return
+document.getElementById("returnForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  const selectedName = equipmentReturn.value;
+  if(!selectedName) return alert("Please select equipment.");
+
+  const condition = returnCondition.value==="Other"? customReturnCondition.value.trim(): returnCondition.value;
+  if(returnCondition.value==="Other" && condition==="") return alert("Please specify condition.");
+
+  const timestamp = new Date().toLocaleString();
+
+  // Update equipment status
+  equipmentList = equipmentList.map(eq=>{
+    if(eq.name===selectedName) eq.status="Available";
+    return eq;
+  });
+  localStorage.setItem("equipmentList", JSON.stringify(equipmentList));
+
+  // Update user's borrowedItems and returnedItems
+  users = users.map(u=>{
+    if(u.username===loggedInUser){
+      if(!u.returnedItems) u.returnedItems=[];
+      u.returnedItems.push({
+        equipment:selectedName,
+        condition:condition,
+        timestamp:timestamp,
+        status:condition   // <-- dito mismong condition ang magiging status
+      });
+      if(u.borrowedItems) u.borrowedItems = u.borrowedItems.filter(b=>b.equipment!==selectedName);
+    }
+    return u;
+  });
+  localStorage.setItem("users", JSON.stringify(users));
+
+  // Update return history
+  let returnHistory = JSON.parse(localStorage.getItem("returnHistory")) || [];
+  returnHistory.push({
+    name: selectedName,
+    condition: condition,
+    date: timestamp,
+    user: loggedInUser,
+    status: condition   // <-- condition din ang naka-save bilang status
+  });
+  localStorage.setItem("returnHistory", JSON.stringify(returnHistory));
+
+  alert(`${selectedName} returned successfully!`);
+  document.getElementById("returnForm").reset();
+  customReturnCondition.style.display="none";
+  customReturnCondition.required=false;
+  populateBorrowed();
+});
+</script>
+
+</body>
+</html>

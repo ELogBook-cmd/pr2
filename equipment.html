@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Equipment List - Digital Equipment Borrowing System</title>
+<link href="https://cdn.jsdelivr.net/npm/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family:"Segoe UI",sans-serif; }
+  body { background:#f4f7fa; color:#333; padding-top:70px; }
+
+  header {
+    position:fixed; top:0; left:0; width:100%;
+    display:flex; justify-content:space-between; align-items:center;
+    height:70px; background:linear-gradient(90deg,#2c3e50,#4b79a1);
+    color:white; padding:0 30px; box-shadow:0 2px 10px rgba(0,0,0,0.2); z-index:1000;
+  }
+  .title { font-weight:700; font-size:1.3rem; }
+
+  .nav-links { display:flex; gap:15px; }
+  .nav-links a { text-decoration:none; color:white; font-weight:500; padding:8px 12px; border-radius:4px; transition:0.3s; }
+  .nav-links a:hover { background:#3498db; }
+  .hamburger { display:none; flex-direction:column; cursor:pointer; gap:4px; }
+  .hamburger span { width:25px; height:3px; background:white; border-radius:2px; }
+  .overlay { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.4); z-index:999; }
+
+  @media screen and (max-width:768px){
+    .hamburger { display:flex; }
+    .nav-links {
+      position:fixed; top:0; right:-250px; height:100vh; width:250px; background:#2c3e50;
+      flex-direction:column; padding:70px 20px 20px; gap:20px; transition:right 0.3s; z-index:1000;
+    }
+    .nav-links.active { right:0; }
+    .overlay.active { display:block; }
+  }
+
+  main { max-width:900px; margin:100px auto 40px auto; padding:0 20px; }
+  .dropdowns { display:flex; justify-content:center; gap:15px; margin-bottom:20px; flex-wrap:wrap; }
+  select { padding:10px 15px; border-radius:8px; border:1px solid #ccc; font-size:1em; }
+
+  #equipmentList { display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:20px; }
+  .equipment-card { border-radius:15px; padding:20px; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,0.1); transition:transform 0.3s,box-shadow 0.3s; position:relative; }
+  .equipment-card.available { background:linear-gradient(135deg,#28a745,#81c784); color:white; }
+  .equipment-card.borrowed { background:linear-gradient(135deg,#dc3545,#f08080); color:white; }
+  .equipment-card:hover { transform:translateY(-5px); box-shadow:0 10px 25px rgba(0,0,0,0.15); }
+  .equipment-card h3 { margin-bottom:10px; }
+  .equipment-card p { margin:5px 0; font-weight:600; }
+
+  .back-btn { text-align:center; margin-top:30px; }
+  .back-btn button { background:#28a745; color:white; padding:10px 25px; border-radius:8px; border:none; cursor:pointer; transition:0.3s; }
+  .back-btn button:hover { background:#1e7e34; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title">E-Log Book</div>
+  <div class="hamburger" id="hamburger"><span></span><span></span><span></span></div>
+  <div class="nav-links" id="navLinks">
+    <a href="student-dashboard.html">Dashboard</a>
+    <a href="borrow.html">Borrow</a>
+    <a href="borrowed.html">History</a>
+    <a href="return.html">Return</a>
+    <a href="logout.html">Logout</a>
+  </div>
+</header>
+
+<div class="overlay" id="overlay"></div>
+
+<main>
+  <div class="dropdowns">
+    <select id="equipmentType">
+      <option value="">All Types</option>
+      <option value="Laptop">Laptop</option>
+      <option value="Projector">Projector</option>
+      <option value="Keyboard">Keyboard</option>
+      <option value="Mouse">Mouse</option>
+    </select>
+    <select id="equipmentStatus">
+      <option value="Available">Available</option>
+      <option value="Borrowed">Borrowed</option>
+      <option value="All">All</option>
+    </select>
+  </div>
+
+  <div id="equipmentList"></div>
+
+  <div class="back-btn">
+    <button onclick="window.location.href='student-dashboard.html'">⬅ Back to Dashboard</button>
+  </div>
+</main>
+
+<script>
+const hamburger = document.getElementById("hamburger");
+const navLinks = document.getElementById("navLinks");
+const overlay = document.getElementById("overlay");
+hamburger.addEventListener("click", ()=>{navLinks.classList.toggle("active"); overlay.classList.toggle("active");});
+overlay.addEventListener("click", ()=>{navLinks.classList.remove("active"); overlay.classList.remove("active");});
+
+const defaultEquipment = [
+  { id:1, name:"Laptop A", type:"Laptop", status:"Available" },
+  { id:2, name:"Laptop B", type:"Laptop", status:"Borrowed" },
+  { id:3, name:"Laptop C", type:"Laptop", status:"Available" },
+  { id:4, name:"Projector A", type:"Projector", status:"Available" },
+  { id:5, name:"Keyboard A", type:"Keyboard", status:"Available" },
+  { id:6, name:"Mouse A", type:"Mouse", status:"Borrowed" }
+];
+
+const typeSelect = document.getElementById("equipmentType");
+const statusSelect = document.getElementById("equipmentStatus");
+const listContainer = document.getElementById("equipmentList");
+
+function displayEquipment() {
+  let equipmentList = JSON.parse(localStorage.getItem("equipmentList")) || defaultEquipment;
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+
+  listContainer.innerHTML = "";
+  const type = typeSelect.value;
+  const status = statusSelect.value;
+
+  const filtered = equipmentList.filter(eq => {
+    const typeMatch = type ? eq.type === type : true;
+    const statusMatch = status === "All" ? true : eq.status === status;
+    return typeMatch && statusMatch;
+  });
+
+  if(filtered.length===0){
+    listContainer.innerHTML = `<p style="text-align:center;color:red;">No equipment found.</p>`;
+    return;
+  }
+
+  filtered.forEach(eq => {
+    let borrower = "";
+    if(eq.status==="Borrowed"){
+      // Find user who borrowed this equipment
+      for(const user of users){
+        if(user.borrowedItems){
+          const found = user.borrowedItems.find(item => item.equipment===eq.name);
+          if(found){
+            borrower = found.user || user.username || "Unknown";
+            break;
+          }
+        }
+      }
+    }
+
+    const card = document.createElement("div");
+    card.className = "equipment-card " + (eq.status==="Available"?"available":"borrowed");
+    card.innerHTML = `
+      <h3>${eq.name}</h3>
+      <p>Type: ${eq.type}</p>
+      <p>Status: ${eq.status}</p>
+      ${borrower ? `<p>Borrowed by: ${borrower}</p>` : ""}
+    `;
+    listContainer.appendChild(card);
+  });
+}
+
+typeSelect.addEventListener("change", displayEquipment);
+statusSelect.addEventListener("change", displayEquipment);
+
+// Initial load
+displayEquipment();
+
+// Update if localStorage changes in another tab
+window.addEventListener("storage", (e)=>{
+  if(e.key==="equipmentList" || e.key==="users"){
+    displayEquipment();
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - E-Log Book</title>
+<style>
+/* Basic body and container styles */
+body {
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  background: #f4f7fa;
+  color: #333;
+  margin: 0;
+  padding: 20px;
+}
+header {
+  text-align: center;
+  margin-bottom: 20px;
+}
+header h1 { font-size: 2rem; color: #2c3e50; margin-bottom: 5px; }
+header p { font-size: 1.1rem; color: #555; }
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: #fff;
+  padding: 20px;
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+  overflow-x: auto;
+}
+
+/* Buttons */
+.logout-btn {
+  float: right;
+  background: #007bff;
+  margin-bottom: 10px;
+  padding: 6px 12px;
+  border: none;
+  color: #fff;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.logout-btn:hover { opacity: 0.85; }
+.tab-btn {
+  background: #2c3e50;
+  color: #fff;
+  border: none;
+  padding: 8px 15px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.tab-btn:hover { opacity: 0.85; }
+
+/* Tab buttons container spacing */
+.tab-buttons {
+  margin-bottom: 15px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 10px;
+}
+table, th, td { border: 1px solid #ccc; }
+th, td {
+  padding: 10px;
+  text-align: left;
+  white-space: nowrap;
+}
+th { background: #2c3e50; color: #fff; }
+tr:nth-child(even) { background: #f2f2f2; }
+
+button.view-btn { background: #28a745; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+button.view-btn:hover { opacity: 0.85; }
+button.delete-btn { background: #dc3545; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; }
+button.delete-btn:hover { opacity: 0.85; }
+
+/* Tabs */
+.tab-content { display: none; margin-top: 15px; }
+.active-tab { display: block; }
+
+/* Equipment form */
+.equip-form {
+  margin-bottom: 15px;
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.equip-form input, .equip-form select {
+  padding: 6px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+}
+.equip-form button {
+  background: #007bff;
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.equip-form button:hover { opacity: 0.85; }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header>
+  <h1>Admin Dashboard</h1>
+  <p>Manage Users and Equipment</p>
+</header>
+
+<div class="container">
+  <button class="logout-btn" id="logoutBtn">Logout</button>
+
+  <!-- Tab Buttons -->
+  <div class="tab-buttons">
+    <button class="tab-btn" data-tab="usersTab">Users</button>
+    <button class="tab-btn" data-tab="borrowedTab">Borrowed Items</button>
+    <button class="tab-btn" data-tab="returnedTab">Returned Items</button>
+    <button class="tab-btn" data-tab="availableTab">Available Items</button>
+  </div>
+
+  <!-- USERS TAB -->
+  <div id="usersTab" class="tab-content active-tab">
+    <input type="text" id="searchInput" placeholder="Search users...">
+    <button id="deleteSelectedBtn">Delete Selected Users</button>
+    <table id="usersTable">
+      <thead>
+        <tr>
+          <th>Select</th>
+          <th>Name</th>
+          <th>Username</th>
+          <th>Role</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- BORROWED ITEMS TAB -->
+  <div id="borrowedTab" class="tab-content">
+    <table id="borrowedTable">
+      <thead>
+        <tr>
+          <th>Equipment</th>
+          <th>Borrowed By</th>
+          <th>Condition</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- RETURNED ITEMS TAB -->
+  <div id="returnedTab" class="tab-content">
+    <table id="returnedTable">
+      <thead>
+        <tr>
+          <th>Equipment</th>
+          <th>Returned By</th>
+          <th>Condition</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <!-- AVAILABLE ITEMS TAB -->
+  <div id="availableTab" class="tab-content">
+    <!-- ADD EQUIPMENT FORM -->
+    <form class="equip-form" id="addEquipmentForm">
+      <select id="equipType" required>
+        <option value="">Select Type</option>
+        <option>Laptop</option>
+        <option>Camera</option>
+        <option>Projector</option>
+        <option>Tablet</option>
+        <option>Other</option>
+      </select>
+      <input type="text" id="equipModel" placeholder="Model (e.g., Laptop 1)" required>
+      <button type="submit">Add Equipment</button>
+    </form>
+
+    <table id="availableTable">
+      <thead>
+        <tr>
+          <th>Equipment</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+</div>
+
+<script>
+// Admin Access Check
+const loggedRole = localStorage.getItem("loggedInRole") || "";
+if(loggedRole !== "Admin"){ alert("Access denied!"); window.location.href="login.html"; }
+
+// Logout
+document.getElementById("logoutBtn").addEventListener("click", ()=>{
+  localStorage.removeItem("loggedInUser");
+  localStorage.removeItem("loggedInRole");
+  window.location.href="login.html";
+});
+
+// Load Users & Initialize
+let users = JSON.parse(localStorage.getItem("users")) || [];
+users = users.map(u=>({ ...u, borrowedItems:u.borrowedItems||[], returnedItems:u.returnedItems||[] }));
+localStorage.setItem("users", JSON.stringify(users));
+
+// Equipment list
+let equipmentList = JSON.parse(localStorage.getItem("equipmentList")) || [];
+
+// --- TAB SWITCHING ---
+document.querySelectorAll(".tab-btn").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".tab-content").forEach(tab=>tab.classList.remove("active-tab"));
+    document.getElementById(btn.dataset.tab).classList.add("active-tab");
+  });
+});
+
+// --- USERS TAB FUNCTIONS ---
+const usersTbody = document.querySelector("#usersTable tbody");
+
+function loadUsers(filteredUsers){
+  usersTbody.innerHTML="";
+  (filteredUsers||users).forEach((user,index)=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`
+      <td><input type="checkbox" data-index="${index}"></td>
+      <td>${user.name}</td>
+      <td>${user.username}</td>
+      <td>${user.role}</td>
+      <td>
+        <button class="view-btn" onclick="viewUser(${index})">View</button>
+        <button class="delete-btn" onclick="deleteUser(${index})">Delete</button>
+      </td>`;
+    usersTbody.appendChild(tr);
+  });
+}
+
+// DELETE SINGLE USER
+function deleteUser(index){
+  if(confirm(`Delete user "${users[index].name}"?`)){
+    users.splice(index,1);
+    localStorage.setItem("users", JSON.stringify(users));
+    refreshAll();
+  }
+}
+
+// DELETE SELECTED USERS
+document.getElementById("deleteSelectedBtn").addEventListener("click", ()=>{
+  const checkboxes = document.querySelectorAll("#usersTable input[type=checkbox]:checked");
+  if(checkboxes.length===0){ alert("Select users first!"); return; }
+  if(confirm("Delete selected users?")) {
+    const indexes = Array.from(checkboxes).map(cb=>parseInt(cb.dataset.index));
+    indexes.sort((a,b)=>b-a).forEach(i=>users.splice(i,1));
+    localStorage.setItem("users", JSON.stringify(users));
+    refreshAll();
+  }
+});
+
+// VIEW USER INFO
+window.viewUser=function(index){
+  const user = users[index];
+  alert(`Name: ${user.name}\nUsername: ${user.username}\nRole: ${user.role}\nBorrowed: ${user.borrowedItems.length}\nReturned: ${user.returnedItems.length}`);
+}
+
+// SEARCH USERS
+document.getElementById("searchInput").addEventListener("input", ()=>{
+  const term = document.getElementById("searchInput").value.toLowerCase();
+  const filtered = users.filter(u=>u.name.toLowerCase().includes(term) || u.username.toLowerCase().includes(term) || u.role.toLowerCase().includes(term));
+  loadUsers(filtered);
+});
+
+// --- BORROWED ITEMS TAB ---
+function loadBorrowedItems(){
+  const tbody = document.querySelector("#borrowedTable tbody");
+  tbody.innerHTML="";
+  users.forEach(u=>{
+    u.borrowedItems.forEach(item=>{
+      const tr=document.createElement("tr");
+      tr.innerHTML=`<td>${item.equipment}</td><td>${u.name}</td><td>${item.condition}</td><td>${item.timestamp}</td>`;
+      tbody.appendChild(tr);
+    });
+  });
+}
+
+// --- RETURNED ITEMS TAB ---
+function loadReturnedItems(){
+  const tbody = document.querySelector("#returnedTable tbody");
+  tbody.innerHTML="";
+  users.forEach(u=>{
+    u.returnedItems.forEach(item=>{
+      const tr=document.createElement("tr");
+      tr.innerHTML=`<td>${item.equipment}</td><td>${u.name}</td><td>${item.condition}</td><td>${item.timestamp}</td>`;
+      tbody.appendChild(tr);
+    });
+  });
+}
+
+// --- AVAILABLE ITEMS TAB ---
+// Add equipment
+document.getElementById("addEquipmentForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  const type = document.getElementById("equipType").value;
+  const model = document.getElementById("equipModel").value.trim();
+  if(!type || !model){ alert("Fill all fields!"); return; }
+
+  equipmentList.push({
+    type: type,
+    model: model,
+    name: `${type} - ${model}`,
+    status:"Available"
+  });
+  localStorage.setItem("equipmentList", JSON.stringify(equipmentList));
+  document.getElementById("addEquipmentForm").reset();
+  loadAvailableEquipment();
+});
+
+// Delete equipment
+window.deleteEquipment=function(index){
+  if(confirm(`Delete equipment "${equipmentList[index].name}"?`)){
+    equipmentList.splice(index,1);
+    localStorage.setItem("equipmentList", JSON.stringify(equipmentList));
+    loadAvailableEquipment();
+  }
+}
+
+// Load table
+function loadAvailableEquipment(){
+  equipmentList = JSON.parse(localStorage.getItem("equipmentList")) || [];
+  const tbody = document.querySelector("#availableTable tbody");
+  tbody.innerHTML="";
+  equipmentList.forEach((eq,index)=>{
+    const tr=document.createElement("tr");
+    tr.innerHTML=`<td>${eq.name}</td><td>${eq.status}</td><td><button class="delete-btn" onclick="deleteEquipment(${index})">Delete</button></td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+// REFRESH ALL TABLES
+function refreshAll(){
+  loadUsers();
+  loadBorrowedItems();
+  loadReturnedItems();
+  loadAvailableEquipment();
+}
+
+// INITIAL LOAD
+refreshAll();
+</script>
+
+</body>
+</html>

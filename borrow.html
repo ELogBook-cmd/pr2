@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Borrow Equipment - Digital Equipment Borrowing System</title>
+<style>
+* {margin:0;padding:0;box-sizing:border-box;font-family:"Segoe UI",Tahoma,Geneva,Verdana,sans-serif;}
+body {background:#f4f7fa;color:#333;line-height:1.6;padding-top:70px;}
+nav {position: fixed;top: 0;left: 0;width: 100%;background: linear-gradient(90deg, #2c3e50, #4b79a1);display: flex;justify-content: space-between;align-items: center;padding: 10px 20px;box-shadow: 0 2px 10px rgba(0,0,0,0.2);z-index: 1102;color: white;}
+nav .logo {font-weight:700;font-size:1.2rem;color:white;}
+nav .nav-links {display:flex;gap:15px;align-items:center;}
+nav .nav-links a {text-decoration:none;color:white;font-weight:500;padding:8px 12px;border-radius:4px;transition:all 0.3s;}
+nav .nav-links a:hover {background:#3498db;}
+nav .hamburger {display:none;flex-direction:column;cursor:pointer;gap:4px;}
+nav .hamburger span {width:25px;height:3px;background:white;border-radius:2px;}
+.overlay {display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);z-index:1100;}
+@media screen and (max-width:768px){
+  nav .hamburger {display:flex;}
+  nav .nav-links {position: fixed;top: 0;right: -250px;height: 100vh;background: #2c3e50;flex-direction: column;width: 250px;padding: 60px 20px 20px;gap: 20px;transition: right 0.3s;}
+  nav .nav-links.active {right:0;}
+  .overlay.active {display:block;}
+}
+header {text-align:center;margin:20px 10px;}
+header h1 {font-size:1.6rem;font-weight:600;color:#2c3e50;margin-bottom:5px;}
+header p {font-size:1rem;color:#555;margin-bottom:15px;}
+main {max-width:700px;margin:0 auto 50px auto;padding:20px;background:#fff;border-radius:12px;box-shadow:0 6px 15px rgba(0,0,0,0.08);}
+form label {display:block;font-weight:600;margin-bottom:5px;}
+form input, form select {width:100%;padding:10px;margin-bottom:5px;border-radius:8px;border:1px solid #ccc;}
+button {cursor:pointer;font-weight:600;border:none;border-radius:6px;padding:10px 16px;background:#3498db;color:#fff;transition:0.3s;}
+button:hover {opacity:0.85;}
+#noEquipmentMsg, #customConditionMsg {color:red;font-weight:bold;margin-bottom:10px;display:none;}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">E-Log Book</div>
+  <div class="nav-links">
+    <a href="student-dashboard.html">Dashboard</a>
+    <a href="borrowed.html">History</a>
+    <a href="return.html">Return</a>
+    <a href="logout.html">Logout</a>
+  </div>
+  <div class="hamburger">
+    <span></span>
+    <span></span>
+    <span></span>
+  </div>
+</nav>
+<div class="overlay"></div>
+
+<header>
+  <h1>Borrow Equipment</h1>
+  <p>Fill out the form to borrow equipment</p>
+</header>
+
+<main>
+  <form id="borrowForm">
+    <label for="equipmentType">Equipment Type:</label>
+    <select id="equipmentType" required>
+      <option value="">--Select Equipment Type--</option>
+    </select>
+
+    <label for="specificEquipment">Specific Equipment:</label>
+    <select id="specificEquipment" disabled required>
+      <option value="">--Select Specific Equipment--</option>
+    </select>
+    <div id="noEquipmentMsg">No equipment available to borrow</div>
+
+    <label for="condition">Condition of Equipment:</label>
+    <select id="condition" required>
+      <option value="">--Select Condition--</option>
+      <option value="Good Condition">Good Condition</option>
+      <option value="With Dents">With Dents</option>
+      <option value="Minor Issues">Minor Issues</option>
+      <option value="Other">Other</option>
+    </select>
+
+    <input type="text" id="customCondition" placeholder="Specify condition if 'Other'" style="display:none;">
+    <div id="customConditionMsg">*Please specify the condition*</div>
+
+    <button type="submit" id="borrowBtn" disabled>Borrow</button>
+  </form>
+</main>
+
+<script>
+const hamburger = document.querySelector(".hamburger");
+const navLinks = document.querySelector(".nav-links");
+const overlay = document.querySelector(".overlay");
+hamburger.addEventListener("click", ()=>{navLinks.classList.toggle("active");overlay.classList.toggle("active");});
+overlay.addEventListener("click", ()=>{navLinks.classList.remove("active");overlay.classList.remove("active");});
+
+const loggedInUser = localStorage.getItem("loggedInUser") || "Guest";
+
+// Load users
+let users = JSON.parse(localStorage.getItem("users")) || [];
+if(!users.find(u=>u.username===loggedInUser)){
+  users.push({username:loggedInUser, borrowedItems:[], returnedItems:[]});
+  localStorage.setItem("users", JSON.stringify(users));
+}
+
+const equipmentType = document.getElementById("equipmentType");
+const specificEquipment = document.getElementById("specificEquipment");
+const conditionInput = document.getElementById("condition");
+const customConditionInput = document.getElementById("customCondition");
+const customConditionMsg = document.getElementById("customConditionMsg");
+const borrowBtn = document.getElementById("borrowBtn");
+const noEquipmentMsg = document.getElementById("noEquipmentMsg");
+
+function loadEquipmentTypes(){
+  const equipmentList = JSON.parse(localStorage.getItem("equipmentList")) || [];
+  const types = [...new Set(equipmentList.map(e=>e.type))];
+
+  // Save current selection
+  const currentType = equipmentType.value;
+  const currentSpecific = specificEquipment.value;
+
+  equipmentType.innerHTML = '<option value="">--Select Equipment Type--</option>';
+  types.forEach(type=>{
+    const option = document.createElement("option");
+    option.value = type;
+    option.textContent = type;
+    equipmentType.appendChild(option);
+  });
+
+  // Restore selection if available
+  if(currentType && types.includes(currentType)) {
+    equipmentType.value = currentType;
+    populateSpecificEquipment(currentType, currentSpecific);
+  } else {
+    specificEquipment.disabled = true;
+    borrowBtn.disabled = true;
+  }
+}
+
+function populateSpecificEquipment(type, selectedName = ''){
+  const equipmentList = JSON.parse(localStorage.getItem("equipmentList")) || [];
+  const available = equipmentList.filter(eq=>eq.type===type && eq.status==="Available");
+
+  specificEquipment.innerHTML = '<option value="">--Select Specific Equipment--</option>';
+  noEquipmentMsg.style.display = "none";
+
+  if(available.length === 0){
+    specificEquipment.disabled = true;
+    borrowBtn.disabled = true;
+    noEquipmentMsg.style.display = "block";
+    return;
+  }
+
+  available.forEach(eq=>{
+    const option = document.createElement("option");
+    option.value = eq.name;
+    option.textContent = eq.name;
+    specificEquipment.appendChild(option);
+  });
+
+  if(selectedName && available.find(eq=>eq.name===selectedName)){
+    specificEquipment.value = selectedName;
+  }
+
+  specificEquipment.disabled = false;
+}
+
+conditionInput.addEventListener("change", ()=>{
+  if(conditionInput.value==="Other"){
+    customConditionInput.style.display="block";
+    customConditionMsg.style.display="block";
+  } else {
+    customConditionInput.style.display="none";
+    customConditionMsg.style.display="none";
+  }
+  checkFormValidity();
+});
+
+customConditionInput.addEventListener("input", checkFormValidity);
+
+equipmentType.addEventListener("change", ()=>{
+  const type = equipmentType.value;
+  if(!type){ specificEquipment.disabled=true; borrowBtn.disabled=true; return; }
+  populateSpecificEquipment(type);
+  checkFormValidity();
+});
+
+specificEquipment.addEventListener("change", checkFormValidity);
+
+function checkFormValidity(){
+  if(!specificEquipment.value || specificEquipment.disabled){ borrowBtn.disabled=true; return; }
+  if(conditionInput.value==="Other" && customConditionInput.value.trim()===""){ borrowBtn.disabled=true; return; }
+  borrowBtn.disabled=false;
+}
+
+document.getElementById("borrowForm").addEventListener("submit", e=>{
+  e.preventDefault();
+  if(conditionInput.value==="Other" && customConditionInput.value.trim()===""){
+    customConditionMsg.style.display="block";
+    customConditionInput.focus();
+    return;
+  } else {
+    customConditionMsg.style.display="none";
+  }
+
+  let equipmentList = JSON.parse(localStorage.getItem("equipmentList")) || [];
+  const selectedEquipmentName = specificEquipment.value;
+  const selectedCondition = conditionInput.value==="Other"? customConditionInput.value.trim() : conditionInput.value;
+
+  // Update equipment status
+  equipmentList = equipmentList.map(eq=>{if(eq.name===selectedEquipmentName) eq.status="Borrowed"; return eq;});
+  localStorage.setItem("equipmentList", JSON.stringify(equipmentList));
+
+  // Update user borrowedItems
+  users = users.map(u=>{if(u.username===loggedInUser){u.borrowedItems.push({equipment:selectedEquipmentName, condition:selectedCondition, timestamp:new Date().toLocaleString()});} return u;});
+  localStorage.setItem("users", JSON.stringify(users));
+
+  // Update borrow history
+  let borrowHistory = JSON.parse(localStorage.getItem("borrowHistory")) || [];
+  borrowHistory.push({name: selectedEquipmentName, condition: selectedCondition, date: new Date().toLocaleString(), user: loggedInUser});
+  localStorage.setItem("borrowHistory", JSON.stringify(borrowHistory));
+
+  alert(`${selectedEquipmentName} has been borrowed successfully!`);
+
+  document.getElementById("borrowForm").reset();
+  specificEquipment.disabled=true;
+  customConditionInput.style.display="none";
+  customConditionMsg.style.display="none";
+  borrowBtn.disabled=true;
+  noEquipmentMsg.style.display="none";
+  loadEquipmentTypes();
+});
+
+// Only refresh when dropdown is not focused to prevent glitches
+setInterval(()=>{
+  if(document.activeElement !== equipmentType && document.activeElement !== specificEquipment){
+    loadEquipmentTypes();
+  }
+}, 1000);
+
+// Initial load
+loadEquipmentTypes();
+</script>
+</body>
+</html>

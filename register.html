@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Register - E-Log Book</title>
+<style>
+  * {margin:0; padding:0; box-sizing:border-box; font-family:"Segoe UI",sans-serif;}
+  body {background:#f4f7fa; display:flex; justify-content:center; align-items:flex-start; min-height:100vh; padding:50px 20px;}
+  main {background:#fff; padding:30px; border-radius:15px; box-shadow:0 6px 20px rgba(0,0,0,0.1); width:100%; max-width:500px;}
+  h1 {text-align:center; color:#2c3e50; margin-bottom:20px;}
+  form {display:flex; flex-direction:column; gap:12px;}
+  label {font-weight:600; color:#2c3e50;}
+  input {padding:10px; border-radius:8px; border:1px solid #ccc; font-size:0.95rem;}
+  input:focus {outline:none; border-color:#5563DE; box-shadow:0 0 8px rgba(85,99,222,0.3);}
+  button {padding:12px; border:none; border-radius:10px; background:#5563DE; color:#fff; font-weight:600; cursor:pointer; margin-top:10px;}
+  button:hover {background:#3d4db3;}
+  p{text-align:center; margin-top:15px;} p a{color:#007bff; text-decoration:none;} p a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+<main>
+  <h1>Create an Account</h1>
+  <form id="registerForm">
+    <label for="name">Full Name:</label>
+    <input type="text" id="name" required>
+
+    <label for="age">Age:</label>
+    <input type="number" id="age" required>
+
+    <label for="mobile">Mobile Number:</label>
+    <input type="tel" id="mobile" required>
+
+    <label for="picture">Recent Picture:</label>
+    <input type="file" id="picture" accept="image/*" required>
+
+    <label for="lrn">LRN (for students):</label>
+    <input type="text" id="lrn">
+
+    <label for="section">Section (for students):</label>
+    <input type="text" id="section">
+
+    <label for="username">Username:</label>
+    <input type="text" id="username" required>
+
+    <label for="password">Password:</label>
+    <input type="password" id="password" required>
+
+    <input type="hidden" id="role" value="Student">
+
+    <button type="submit">Register</button>
+  </form>
+  <p>Already have an account? <a href="login.html">Login here</a></p>
+</main>
+
+<script>
+const registerForm = document.getElementById("registerForm");
+
+registerForm.addEventListener("submit", function(e){
+  e.preventDefault();
+
+  const pictureFile = document.getElementById("picture").files[0];
+  if(!pictureFile){
+    alert("Please upload a picture!");
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = function(event){
+    const pictureData = event.target.result; // Base64
+
+    const user = {
+      name: document.getElementById("name").value,
+      age: document.getElementById("age").value,
+      mobile: document.getElementById("mobile").value,
+      picture: pictureData,
+      lrn: document.getElementById("lrn").value,
+      section: document.getElementById("section").value,
+      username: document.getElementById("username").value,
+      password: document.getElementById("password").value,
+      role: document.getElementById("role").value,
+      borrowedItems: [],
+      returnedItems: []
+    };
+
+    let users = JSON.parse(localStorage.getItem("users")) || [];
+    if(users.some(u => u.username === user.username)){
+      alert("Username already exists!");
+      return;
+    }
+
+    users.push(user);
+    localStorage.setItem("users", JSON.stringify(users));
+    alert("Registration successful! Please login.");
+    window.location.href = "login.html";
+  }
+
+  reader.readAsDataURL(pictureFile);
+});
+</script>
+</body>
+</html>

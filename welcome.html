@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Welcome - E-Log Book</title>
+<style>
+  * {box-sizing:border-box; margin:0; padding:0;}
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #74ABE2, #5563DE);
+    color: #333;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 20px;
+  }
+
+  header {
+    text-align: center;
+    color: #fff;
+    margin-bottom: 40px;
+  }
+
+  header h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  header p {
+    color: #e0e0e0;
+    font-size: 1.1rem;
+    margin-top: 5px;
+  }
+
+  .container {
+    background: #fff;
+    padding: 30px 35px;
+    border-radius: 15px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    width: 100%;
+    max-width: 500px;
+    text-align: center;
+    transition: all 0.3s ease;
+  }
+
+  .container h2 {
+    margin-bottom: 20px;
+    color: #2c3e50;
+    font-weight: 600;
+  }
+
+  .btn {
+    padding: 12px 25px;
+    margin: 8px;
+    border: none;
+    border-radius: 10px;
+    background: #2c3e50;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s;
+    font-size: 1rem;
+  }
+
+  .btn:hover {
+    background: #4b79a1;
+  }
+
+  .hidden {
+    display: none;
+  }
+
+  .role-buttons {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+  }
+
+  /* Form styles */
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    text-align: left;
+  }
+
+  label {
+    font-weight: 600;
+    color: #2c3e50;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  input[type="tel"],
+  input[type="password"],
+  input[type="file"] {
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    width: 100%;
+    font-size: 0.95rem;
+    transition: 0.3s;
+  }
+
+  input:focus {
+    outline: none;
+    border-color: #5563DE;
+    box-shadow: 0 0 8px rgba(85, 99, 222, 0.3);
+  }
+
+  input[type="submit"], form button[type="submit"] {
+    background: #5563DE;
+    color: #fff;
+    padding: 12px;
+    border-radius: 10px;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 10px;
+    font-size: 1rem;
+  }
+
+  input[type="submit"]:hover, form button[type="submit"]:hover {
+    background: #3d4db3;
+  }
+
+  /* Student-specific fields */
+  #studentFields {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 480px) {
+    .role-buttons {
+      flex-direction: column;
+    }
+
+    .btn {
+      width: 100%;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Welcome to</h1>
+  <h1>E-Log Book</h1>
+  <p>Antipolo City Senior High School</p>
+</header>
+
+<!-- Account choice -->
+<div class="container" id="choiceContainer">
+  <h2>Do you already have an account?</h2>
+  <button class="btn" id="yesAccount">Yes, Login</button>
+  <button class="btn" id="noAccount">No, Register</button>
+</div>
+
+<!-- Role selection -->
+<div class="container hidden" id="roleContainer">
+  <h2>Select your role</h2>
+  <div class="role-buttons">
+    <button class="btn" data-role="Student">Student</button>
+    <button class="btn" data-role="Teacher">Teacher</button>
+    <button class="btn" data-role="Admin">Admin</button>
+  </div>
+</div>
+
+<!-- Registration form -->
+<div class="container hidden" id="registerContainer">
+  <h2 id="registerTitle">Register</h2>
+  <form id="registerForm">
+    <label for="name">Full Name:</label>
+    <input type="text" id="name" required>
+
+    <label for="age">Age:</label>
+    <input type="number" id="age" required>
+
+    <label for="mobile">Mobile Number:</label>
+    <input type="tel" id="mobile" required>
+
+    <label for="picture">Recent Picture:</label>
+    <input type="file" id="picture" accept="image/*">
+
+    <div id="studentFields">
+      <label for="lrn">LRN:</label>
+      <input type="text" id="lrn">
+
+      <label for="section">Section:</label>
+      <input type="text" id="section">
+    </div>
+
+    <label for="username">Username:</label>
+    <input type="text" id="username" required>
+
+    <label for="password">Password:</label>
+    <input type="password" id="password" required>
+
+    <input type="hidden" id="role" value="">
+
+    <button type="submit">Register</button>
+  </form>
+</div>
+
+<script>
+const choiceContainer = document.getElementById("choiceContainer");
+const roleContainer = document.getElementById("roleContainer");
+const registerContainer = document.getElementById("registerContainer");
+const registerTitle = document.getElementById("registerTitle");
+const registerForm = document.getElementById("registerForm");
+const roleInput = document.getElementById("role");
+const studentFields = document.getElementById("studentFields");
+
+document.getElementById("yesAccount").addEventListener("click", ()=>{
+  window.location.href = "login.html";
+});
+
+document.getElementById("noAccount").addEventListener("click", ()=>{
+  choiceContainer.classList.add("hidden");
+  roleContainer.classList.remove("hidden");
+});
+
+roleContainer.querySelectorAll("button").forEach(btn=>{
+  btn.addEventListener("click", ()=>{
+    const selectedRole = btn.getAttribute("data-role");
+    roleInput.value = selectedRole;
+    registerTitle.textContent = `Register as ${selectedRole}`;
+    studentFields.style.display = selectedRole==="Student" ? "block" : "none";
+    roleContainer.classList.add("hidden");
+    registerContainer.classList.remove("hidden");
+  });
+});
+
+// Registration logic
+registerForm.addEventListener("submit", function(e){
+  e.preventDefault();
+  const user = {
+    name: document.getElementById("name").value,
+    age: document.getElementById("age").value,
+    mobile: document.getElementById("mobile").value,
+    picture: document.getElementById("picture").value,
+    lrn: studentFields.style.display==="block" ? document.getElementById("lrn").value : "",
+    section: studentFields.style.display==="block" ? document.getElementById("section").value : "",
+    username: document.getElementById("username").value,
+    password: document.getElementById("password").value,
+    role: roleInput.value
+  };
+
+  let users = JSON.parse(localStorage.getItem("users")) || [];
+  if(users.some(u => u.username === user.username)){
+    alert("Username already exists! Choose another.");
+    return;
+  }
+
+  users.push(user);
+  localStorage.setItem("users", JSON.stringify(users));
+  alert("Registration successful! Please login.");
+  window.location.href = "login.html";
+});
+</script>
+
+</body>
+</html>
